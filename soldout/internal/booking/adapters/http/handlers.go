@@ -141,6 +141,8 @@ func parseID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 
 func mapErr(err error) error {
 	switch {
+	case errors.Is(err, api.ErrPricingUnavailable):
+		return httpx.NewError(http.StatusServiceUnavailable, "pricing_unavailable", "тариф сектора недоступен")
 	case errors.Is(err, api.ErrSeatHeld):
 		return httpx.Wrap(http.StatusConflict, "seat_held", err)
 	case errors.Is(err, api.ErrSeatSold):

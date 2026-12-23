@@ -1,0 +1,184 @@
+=== Концентрация спроса и интенсивность · diag-base ===
+ calls |  total_exec_time  |   mean_exec_time   | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+-------------------+--------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+   720 | 36.44891300000003 | 0.0506234902777778 |      0.403667 |  720 |            7964 |                0 | /* booking.sector_pricing */                                            +
+       |                   |                    |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                   |                    |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                   |                    |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                   |                    |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+      total_ms
+--------------------
+ 1075.7763079999997
+(1 row)
+
+=== Концентрация спроса и интенсивность · diag-hot ===
+ calls |  total_exec_time  |   mean_exec_time    | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+-------------------+---------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+   720 | 52.03125800000002 | 0.07226563611111118 |      0.242167 |  720 |            7858 |                0 | /* booking.sector_pricing */                                            +
+       |                   |                     |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                   |                     |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                   |                     |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                   |                     |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+     total_ms
+-------------------
+ 984.2462730000002
+(1 row)
+
+=== Концентрация спроса и интенсивность · diag-rate ===
+ calls | total_exec_time |   mean_exec_time    | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+-----------------+---------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+  1440 |       69.829258 | 0.04849254027777782 |      0.359208 | 1440 |           23981 |                0 | /* booking.sector_pricing */                                            +
+       |                 |                     |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                 |                     |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                 |                     |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                 |                     |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+  total_ms
+-------------
+ 1325.172531
+(1 row)
+
+=== Стадион · 40 000 мест · время в мс, кроме pricing_sql_mean_us ===
+run,dropped,holds,sold,rps,hold_p50,hold_p95,hold_p99,pay_p99,pricing_sql_mean_us,traces,pricing_span_p50,pricing_share_p50_pct
+empty-100,0,3600,3000,455.61147810441423,1.2930205,4.078979499999994,34.446704909999994,393.33220792,30.55663555555559,119,0.129166,10.194180412860145
+full-100,0,3600,3000,455.61097419258493,1.3100415,3.0875785499999995,7.330694669999992,315.87837117000004,60.819843888888876,119,0.152042,12.242625482625483
+full-200,38,3555,2963,887.9590521520475,1.561042,106.77801249999997,195.99593368,677.9775112099999,110.02162306610441,118,0.18866650000000001,11.357400775424528
+full-200-reserve,3,3598,2999,897.6848579431011,5.8522915,195.07346864999997,269.94408426,794.38571284,201.5609888827126,119,0.377416,7.6325044515661995
+
+=== empty-100 ===
+p99 join, мс = 37.29150017999999
+Пропуски = 0
+Ответы 5xx = 0
+
+=== full-100 ===
+p99 join, мс = 5.30167249999998
+Пропуски = 0
+Ответы 5xx = 0
+
+=== full-200 ===
+p99 join, мс = 143.70499686999997
+Пропуски = 38
+Ответы 5xx = 0
+
+=== full-200-reserve ===
+p99 join, мс = 185.44073898999994
+Пропуски = 3
+Ответы 5xx = 0
+
+=== Выбор занятого места · 20 сессий/с, 60 с · held — удержано, sold — продано ===
+mode,pricing_calls,sample_409,sample_priced,sample_inserted,conflict_p50_ms,conflict_p95_ms,conflict_p99_ms,pricing_span_p50_ms,pricing_share_p50_pct
+held,2640,40,40,40,2.3206,4.582,8.5718,0.24706,11.38
+sold,1440,40,0,0,1.6619,2.7602,4.4226,0.0,0.0
+
+=== Запрос цены после нагрузки · full-200 · before VACUUM (ANALYZE) holds ===
+ sector | count | p50_us |       p95_us
+--------+-------+--------+--------------------
+      1 |   500 |     62 |                 81
+     11 |   500 |     49 | 60.049999999999976
+     21 |   500 |     50 |                 62
+     31 |   500 |     49 |                 59
+        |  2000 |     50 |                 74
+(5 rows)
+
+                                                                           QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sector_pricing p  (cost=167.06..170.86 rows=1 width=24) (actual time=0.142..0.146 rows=1 loops=1)
+   Filter: ((event_id = $1) AND (sector_id = $2))
+   Rows Removed by Filter: 119
+   Buffers: shared hit=45
+   InitPlan 1
+     ->  Aggregate  (cost=167.05..167.06 rows=1 width=8) (actual time=0.135..0.136 rows=1 loops=1)
+           Buffers: shared hit=43
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..164.56 rows=995 width=0) (actual time=0.015..0.104 rows=975 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 75
+                 Buffers: shared hit=43
+ Planning Time: 0.092 ms
+ Execution Time: 0.161 ms
+(13 rows)
+
+=== Запрос цены после нагрузки · full-200 · after VACUUM (ANALYZE) holds ===
+ sector | count | p50_us |       p95_us
+--------+-------+--------+--------------------
+      1 |   500 |     45 |                 56
+     11 |   500 |     44 |                 54
+     21 |   500 |     43 | 52.049999999999976
+     31 |   500 |     44 |                 55
+        |  2000 |     44 |                 55
+(5 rows)
+
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sector_pricing p  (cost=30.21..34.01 rows=1 width=24) (actual time=0.100..0.103 rows=1 loops=1)
+   Filter: ((event_id = $1) AND (sector_id = $2))
+   Rows Removed by Filter: 119
+   Buffers: shared hit=5
+   InitPlan 1
+     ->  Aggregate  (cost=30.20..30.21 rows=1 width=8) (actual time=0.096..0.096 rows=1 loops=1)
+           Buffers: shared hit=3
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..27.77 rows=974 width=0) (actual time=0.012..0.060 rows=975 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 0
+                 Buffers: shared hit=3
+ Planning Time: 0.004 ms
+ Execution Time: 0.115 ms
+(13 rows)
+
+=== Запрос цены после нагрузки · full-200-reserve · before VACUUM (ANALYZE) holds ===
+ sector | count | p50_us |       p95_us
+--------+-------+--------+--------------------
+      1 |   500 |     57 |                 76
+     11 |   500 |     51 | 62.049999999999976
+     21 |   500 |     51 |                 66
+     31 |   500 |     52 |                 64
+        |  2000 |     52 |                 70
+(5 rows)
+
+                                                                           QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sector_pricing p  (cost=156.36..160.16 rows=1 width=24) (actual time=0.120..0.123 rows=1 loops=1)
+   Filter: ((event_id = $1) AND (sector_id = $2))
+   Rows Removed by Filter: 119
+   Buffers: shared hit=47
+   InitPlan 1
+     ->  Aggregate  (cost=156.35..156.36 rows=1 width=8) (actual time=0.116..0.117 rows=1 loops=1)
+           Buffers: shared hit=45
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..153.89 rows=986 width=0) (actual time=0.013..0.086 rows=975 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 75
+                 Buffers: shared hit=45
+ Planning Time: 0.004 ms
+ Execution Time: 0.136 ms
+(13 rows)
+
+=== Запрос цены после нагрузки · full-200-reserve · after VACUUM (ANALYZE) holds ===
+ sector | count | p50_us |       p95_us
+--------+-------+--------+--------------------
+      1 |   500 |   43.5 |                 53
+     11 |   500 |     43 |                 51
+     21 |   500 |     47 |                 61
+     31 |   500 |     44 | 54.049999999999976
+        |  2000 |     44 |                 56
+(5 rows)
+
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sector_pricing p  (cost=30.24..34.04 rows=1 width=24) (actual time=0.095..0.099 rows=1 loops=1)
+   Filter: ((event_id = $1) AND (sector_id = $2))
+   Rows Removed by Filter: 119
+   Buffers: shared hit=5
+   InitPlan 1
+     ->  Aggregate  (cost=30.23..30.24 rows=1 width=8) (actual time=0.090..0.091 rows=1 loops=1)
+           Buffers: shared hit=3
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..27.79 rows=975 width=0) (actual time=0.014..0.059 rows=975 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 0
+                 Buffers: shared hit=3
+ Planning Time: 0.006 ms
+ Execution Time: 0.113 ms
+(13 rows)

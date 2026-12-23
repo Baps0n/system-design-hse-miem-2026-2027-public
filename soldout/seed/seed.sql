@@ -35,6 +35,9 @@ BEGIN
             VALUES (sector_id, venue_id,
                     CASE WHEN kind = 'standing' THEN 'Танцпол ' || (sec - (n_sectors - 2)) ELSE 'Сектор ' || sec END,
                     kind, 1000);
+            INSERT INTO sector_pricing (event_id, sector_id, base_price_minor, step_size, step_percent)
+            VALUES (('10000000-0000-4000-8000-' || lpad(to_hex(ev), 12, '0'))::uuid,
+                    sector_id, 200000, 50, 5);
             IF kind = 'seated' THEN
                 INSERT INTO seats (id, sector_id, row_no, seat_no)
                 SELECT base + (r - 1) * 50 + s, sector_id, r, s

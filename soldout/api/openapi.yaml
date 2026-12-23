@@ -126,6 +126,7 @@ paths:
         "201": { description: Создано, content: { application/json: { schema: { $ref: "#/components/schemas/Hold" } } } }
         "401": { description: Нет/недействителен токен допуска (`admission_required`) }
         "404": { $ref: "#/components/responses/Error" }
+        "503": { description: Тариф сектора недоступен (pricing_unavailable) }
         "409": { description: Место занято (`seat_held`), продано (`seat_sold`) или продажи закрыты (`sales_closed`) }
         "422": { description: Лимит 4 билета (`hold_limit`), место не с этой площадки (`seat_not_in_event`), валидация }
 
@@ -335,7 +336,9 @@ components:
         expires_at: { type: string, format: date-time }
     Hold:
       type: object
+      required: [price_minor]
       properties:
+        price_minor: { type: integer, format: int64, minimum: 1, description: Зафиксированная цена в копейках }
         id: { type: string, format: uuid }
         event_id: { type: string, format: uuid }
         seat_id: { type: integer, format: int64 }

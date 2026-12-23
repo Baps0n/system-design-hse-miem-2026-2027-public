@@ -81,24 +81,37 @@ func (q *queries) CountUserHolds(ctx context.Context, eventID, userID uuid.UUID)
 	return n, nil
 }
 
-// SeatSold — есть ли подтверждённый hold на место (с шага A — по индексу holds_taken_uidx).
-func (q *queries) SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error) {
-	var sold bool
-	err := q.db.QueryRow(ctx, `/* booking.seat_sold */
-		SELECT EXISTS (SELECT 1 FROM holds WHERE event_id = $1 AND seat_id = $2 AND status = 'confirmed')`,
-		eventID, seatID).Scan(&sold)
+// SeatPricing читает статус, тариф и продажи из одного снимка после LockSeat.
+// holds_taken_uidx гарантирует не более одной строки на место. LEFT JOIN
+// сохраняет статус даже при отсутствии тарифа. Для занятого места CASE
+// пропускает подсчёт продаж сектора, значение Sold в этом случае не используется.
+func (q *queries) SeatPricing(ctx context.Context, eventID, sectorID uuid.UUID, seatID int64) (domain.SeatPricing, error) {
+	var price domain.SeatPricing
+	err := q.db.QueryRow(ctx, `/* booking.seat_pricing */
+		SELECT coalesce(h.status, ''), coalesce(p.base_price_minor, 0),
+		       coalesce(p.step_size, 0), coalesce(p.step_percent, 0),
+		       CASE WHEN h.status IS NULL AND p.event_id IS NOT NULL THEN
+		           (SELECT count(*) FROM holds
+		            WHERE event_id = $1 AND sector_id = $2 AND status = 'confirmed')
+		       ELSE 0 END
+		FROM (VALUES (1)) AS input(n)
+		LEFT JOIN holds h ON h.event_id = $1 AND h.seat_id = $3
+		    AND h.status IN ('active', 'confirmed')
+		LEFT JOIN sector_pricing p ON p.event_id = $1 AND p.sector_id = $2`,
+		eventID, sectorID, seatID).Scan(&price.Status, &price.Tariff.BasePriceMinor,
+		&price.Tariff.StepSize, &price.Tariff.StepPercent, &price.Sold)
 	if err != nil {
-		return false, fmt.Errorf("booking/pg: seat sold: %w", err)
+		return price, fmt.Errorf("booking/pg: статус и цена места: %w", err)
 	}
-	return sold, nil
+	return price, nil
 }
 
 // InsertHold — новый hold; нарушение uniq_active_hold / holds_taken_uidx → ErrSeatHeld.
 func (q *queries) InsertHold(ctx context.Context, h domain.Hold) error {
 	_, err := q.db.Exec(ctx, `/* booking.insert_hold */
-		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt)
+		INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, sold_at_hold, price_step, price_minor)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+		h.ID, h.EventID, h.SeatID, h.UserID, h.Status, h.ExpiresAt, h.CreatedAt, h.SectorID, h.SoldAtHold, h.PriceStep, h.PriceMinor)
 	if db.IsUniqueViolation(err, "") {
 		return api.ErrSeatHeld
 	}
@@ -108,11 +121,11 @@ func (q *queries) InsertHold(ctx context.Context, h domain.Hold) error {
 	return nil
 }
 
-const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at"
+const holdCols = "id, event_id, seat_id, user_id, status, expires_at, created_at, sector_id, coalesce(sold_at_hold,0), coalesce(price_step,0), price_minor"
 
 func scanHold(row pgx.Row) (domain.Hold, error) {
 	var h domain.Hold
-	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt)
+	err := row.Scan(&h.ID, &h.EventID, &h.SeatID, &h.UserID, &h.Status, &h.ExpiresAt, &h.CreatedAt, &h.SectorID, &h.SoldAtHold, &h.PriceStep, &h.PriceMinor)
 	return h, err
 }
 

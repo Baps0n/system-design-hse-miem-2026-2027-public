@@ -1,10 +1,12 @@
 // Command invariant-checker проверяет инварианты домена soldout по данным PostgreSQL.
 //
-//	I1  нет двух active hold на одно (event, seat)
-//	I2  нет двух tickets на одно (event, seat)
-//	I3  у каждого paid заказа есть ticket на каждую позицию
-//	I4  у пользователя ≤ 4 билетов на мероприятие
-//	I5  (с занятия 3) каждому paid заказу соответствует ровно одна notification — включается флагом -i5
+//		I1  нет двух active hold на одно (event, seat)
+//		I2  нет двух tickets на одно (event, seat)
+//		I3  у каждого paid заказа есть ticket на каждую позицию
+//		I4  у пользователя ≤ 4 билетов на мероприятие
+//		I5  (с занятия 3) каждому paid заказу соответствует ровно одна notification — включается флагом -i5
+//	 I7  сумма заказа равна сумме цен hold
+//	 I8  цена hold соответствует тарифу и ступени
 //
 // Выход: таблица; код возврата 1 при нарушении.
 package main
@@ -45,6 +47,30 @@ var invariants = []invariant{
 			SELECT o.user_id, o.event_id FROM tickets t JOIN orders o ON o.id = t.order_id
 			GROUP BY o.user_id, o.event_id HAVING count(*) > 4
 		) d`},
+}
+
+var pricingChecks = []invariant{
+	{"I7", "сумма заказа совпадает с суммой цен hold", `
+        SELECT count(*) FROM (
+            SELECT o.id FROM orders o
+            LEFT JOIN order_items oi ON oi.order_id = o.id
+            LEFT JOIN holds h ON h.id = oi.hold_id
+            GROUP BY o.id
+            HAVING count(h.price_minor) <> count(*) OR sum(h.price_minor) IS DISTINCT FROM o.amount * 100
+        ) violations`},
+	{"I8", "цена hold соответствует тарифу на момент бронирования", `
+        SELECT count(*) FROM holds h
+        LEFT JOIN sector_pricing p USING (event_id, sector_id)
+        WHERE NOT h.legacy_price AND CASE
+            WHEN p.event_id IS NULL OR h.price_step <> h.sold_at_hold / p.step_size
+                OR h.price_step >= 3000 THEN true
+            -- Для положительных цен округление N/D равно div(2N+D, 2D).
+            -- Степень дробного коэффициента могла бы округлиться раньше времени.
+            ELSE h.price_minor <> div(
+                2 * p.base_price_minor * power(100::numeric + p.step_percent, h.price_step)
+                    + power(100::numeric, h.price_step),
+                2 * power(100::numeric, h.price_step))
+        END`},
 }
 
 var invariantI6 = invariant{"I6", "проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2", `
@@ -96,6 +122,7 @@ func main() {
 		checks = append(checks, invariantI5)
 	}
 
+	checks = append(checks, pricingChecks...)
 	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
 	fmt.Fprintln(tw, "ID\tИнвариант\tНарушений\tСтатус")
 	violations := 0

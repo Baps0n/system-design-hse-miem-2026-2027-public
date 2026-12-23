@@ -24,7 +24,7 @@ type Order struct {
 }
 
 // NewOrder собирает заказ из hold'ов. Правила: 1..4 hold, все usable, один пользователь, одно мероприятие.
-func NewOrder(holds []Hold, userID uuid.UUID, idempotencyKey string, pricePerSeatMinor int64, now time.Time) (Order, error) {
+func NewOrder(holds []Hold, userID uuid.UUID, idempotencyKey string, now time.Time) (Order, error) {
 	if len(holds) == 0 {
 		return Order{}, fmt.Errorf("%w: пустой список hold_ids", api.ErrValidation)
 	}
@@ -54,10 +54,13 @@ func NewOrder(holds []Hold, userID uuid.UUID, idempotencyKey string, pricePerSea
 		if h.IsExpired(now) {
 			return Order{}, fmt.Errorf("%w: hold %s", api.ErrHoldExpired, h.ID)
 		}
+		if h.PriceMinor <= 0 || h.PriceMinor > MaxAmountMinor-o.AmountMinor {
+			return Order{}, api.ErrPricingUnavailable
+		}
+		o.AmountMinor += h.PriceMinor
 		o.HoldIDs = append(o.HoldIDs, h.ID)
 		o.SeatIDs = append(o.SeatIDs, h.SeatID)
 	}
-	o.AmountMinor = int64(len(holds)) * pricePerSeatMinor
 	return o, nil
 }
 

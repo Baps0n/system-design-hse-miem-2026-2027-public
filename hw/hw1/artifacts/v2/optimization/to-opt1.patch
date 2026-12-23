@@ -1,0 +1,77 @@
+--- internal/booking/app/service.go
++++ internal/booking/app/service.go
+@@ -140,9 +140,6 @@
+ 		if pricing.Tariff.BasePriceMinor == 0 {
+ 			return api.ErrPricingUnavailable
+ 		}
+-		if pricing.Status == api.HoldActive {
+-			return api.ErrSeatHeld
+-		}
+ 		quote, err := pricing.Tariff.Quote(seat.SectorID, pricing.Sold)
+ 		if err != nil {
+ 			return err
+--- internal/booking/adapters/pg/store.go
++++ internal/booking/adapters/pg/store.go
+@@ -83,14 +83,13 @@
+ 
+ // SeatPricing читает статус, тариф и продажи из одного снимка после LockSeat.
+ // holds_taken_uidx гарантирует не более одной строки на место. LEFT JOIN
+-// сохраняет статус даже при отсутствии тарифа. Для занятого места CASE
+-// пропускает подсчёт продаж сектора, значение Sold в этом случае не используется.
++// сохраняет статус даже при отсутствии тарифа.
+ func (q *queries) SeatPricing(ctx context.Context, eventID, sectorID uuid.UUID, seatID int64) (domain.SeatPricing, error) {
+ 	var price domain.SeatPricing
+ 	err := q.db.QueryRow(ctx, `/* booking.seat_pricing */
+ 		SELECT coalesce(h.status, ''), coalesce(p.base_price_minor, 0),
+ 		       coalesce(p.step_size, 0), coalesce(p.step_percent, 0),
+-		       CASE WHEN h.status IS NULL AND p.event_id IS NOT NULL THEN
++		       CASE WHEN h.status IS DISTINCT FROM 'confirmed' AND p.event_id IS NOT NULL THEN
+ 		           (SELECT count(*) FROM holds
+ 		            WHERE event_id = $1 AND sector_id = $2 AND status = 'confirmed')
+ 		       ELSE 0 END
+--- internal/booking/adapters/pg/pricing_integration_test.go
++++ internal/booking/adapters/pg/pricing_integration_test.go
+@@ -113,22 +113,6 @@
+ 	}
+ 	user := uuid.New()
+ 	first := hold(50, user, 49, 200000)
+-	// Для занятых мест цена не нужна, хотя в секторе уже 49 продаж.
+-	firstSeat, _ := catalog.GetSeat(ctx, 50)
+-	for _, tc := range []struct {
+-		id     int64
+-		status api.HoldStatus
+-		sold   int
+-	}{
+-		{1, api.HoldConfirmed, 0},
+-		{50, api.HoldActive, 0},
+-		{51, "", 49},
+-	} {
+-		got, err := store.SeatPricing(ctx, event, firstSeat.SectorID, tc.id)
+-		if err != nil || got.Status != tc.status || got.Sold != tc.sold {
+-			t.Fatalf("место %d: %+v %v", tc.id, got, err)
+-		}
+-	}
+ 	released := hold(51, user, 49, 200000)
+ 	if err := svc.ReleaseHold(ctx, released.ID); err != nil {
+ 		t.Fatal(err)
+@@ -170,10 +154,6 @@
+ 		case <-ctx.Done():
+ 			t.Fatal(ctx.Err())
+ 		}
+-		// Вторая транзакция видит активный hold до commit оплаты.
+-		if _, err := svc.CreateHold(ctx, input(tc.offset+60+int64(3*idx), uuid.New())); !errors.Is(err, api.ErrSeatHeld) {
+-			t.Fatalf("место с незавершённой оплатой: %v", err)
+-		}
+ 		start := tc.offset + 100
+ 		if tc.rollback {
+ 			start += 20
+--- internal/booking/domain/pricing.go
++++ internal/booking/domain/pricing.go
+@@ -18,7 +18,6 @@
+ 
+ // SeatPricing — состояние места и данные цены в одном снимке БД.
+ // Пустой статус означает свободное место, нулевая базовая цена — отсутствие тарифа.
+-// Sold определено только для свободного места с тарифом.
+ type SeatPricing struct {
+ 	Status api.HoldStatus
+ 	Tariff Tariff

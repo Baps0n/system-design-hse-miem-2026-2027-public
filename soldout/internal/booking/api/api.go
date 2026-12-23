@@ -90,13 +90,14 @@ const MaxTicketsPerUser = 4
 
 // Hold — удержание места.
 type Hold struct {
-	ID        uuid.UUID  `json:"id"`
-	EventID   uuid.UUID  `json:"event_id"`
-	SeatID    int64      `json:"seat_id"`
-	UserID    uuid.UUID  `json:"user_id"`
-	Status    HoldStatus `json:"status"`
-	ExpiresAt time.Time  `json:"expires_at"`
-	CreatedAt time.Time  `json:"created_at"`
+	PriceMinor int64      `json:"price_minor"`
+	ID         uuid.UUID  `json:"id"`
+	EventID    uuid.UUID  `json:"event_id"`
+	SeatID     int64      `json:"seat_id"`
+	UserID     uuid.UUID  `json:"user_id"`
+	Status     HoldStatus `json:"status"`
+	ExpiresAt  time.Time  `json:"expires_at"`
+	CreatedAt  time.Time  `json:"created_at"`
 }
 
 // Order — заказ.
@@ -137,6 +138,7 @@ type PayOrderInput struct {
 
 // Ошибки модуля.
 var (
+	ErrPricingUnavailable  = errors.New("booking: тариф сектора недоступен")
 	ErrSeatHeld            = errors.New("booking: место уже удержано")
 	ErrSeatSold            = errors.New("booking: место уже продано")
 	ErrSeatNotInEvent      = errors.New("booking: место не относится к площадке мероприятия")

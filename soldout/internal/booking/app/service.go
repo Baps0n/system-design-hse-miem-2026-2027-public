@@ -26,7 +26,7 @@ import (
 type Tx interface {
 	LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64) error
 	CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error)
-	SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error)
+	SeatPricing(ctx context.Context, eventID, sectorID uuid.UUID, seatID int64) (domain.SeatPricing, error)
 	InsertHold(ctx context.Context, h domain.Hold) error
 	GetHoldsForUpdate(ctx context.Context, ids []uuid.UUID) ([]domain.Hold, error)
 	UpdateHold(ctx context.Context, h domain.Hold) error
@@ -61,10 +61,9 @@ type ReleasedHold struct {
 
 // Options — настройки сервиса.
 type Options struct {
-	HoldTTL          time.Duration
-	TicketPriceMinor int64
-	Faults           faults.Flags
-	Events           eventbus.Publisher // события SeatStateChanged после commit; nil = не публиковать
+	HoldTTL time.Duration
+	Faults  faults.Flags
+	Events  eventbus.Publisher // события SeatStateChanged после commit; nil = не публиковать
 }
 
 // Service — реализация api.Service.
@@ -118,7 +117,7 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 		return api.Hold{}, err
 	}
 
-	hold := domain.NewHold(in.EventID, in.SeatID, in.UserID, s.now(), s.opts.HoldTTL)
+	var hold domain.Hold
 	err = s.store.InTx(ctx, func(tx Tx) error {
 		// Сериализуем конкурентов на одно место. На L1 — без try-lock: очередь на «горячем» месте (см. занятие 2).
 		if err := tx.LockSeat(ctx, in.EventID, in.SeatID); err != nil {
@@ -131,13 +130,24 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 		if !domain.CanHoldMore(n) {
 			return fmt.Errorf("%w: уже %d", api.ErrHoldLimit, n)
 		}
-		sold, err := tx.SeatSold(ctx, in.EventID, in.SeatID)
+		pricing, err := tx.SeatPricing(ctx, in.EventID, seat.SectorID, in.SeatID)
 		if err != nil {
 			return err
 		}
-		if sold {
+		if pricing.Status == api.HoldConfirmed {
 			return api.ErrSeatSold
 		}
+		if pricing.Tariff.BasePriceMinor == 0 {
+			return api.ErrPricingUnavailable
+		}
+		if pricing.Status == api.HoldActive {
+			return api.ErrSeatHeld
+		}
+		quote, err := pricing.Tariff.Quote(seat.SectorID, pricing.Sold)
+		if err != nil {
+			return err
+		}
+		hold = domain.NewHold(in.EventID, in.SeatID, in.UserID, quote, s.now(), s.opts.HoldTTL)
 		return tx.InsertHold(ctx, hold) // I1: uniq_active_hold → ErrSeatHeld
 	})
 	if err != nil {
@@ -212,7 +222,7 @@ func (s *Service) CreateOrder(ctx context.Context, in api.CreateOrderInput) (api
 		if len(holds) != len(uniqueIDs(in.HoldIDs)) {
 			return api.ErrHoldNotFound
 		}
-		order, err = domain.NewOrder(holds, in.UserID, in.IdempotencyKey, s.opts.TicketPriceMinor, s.now())
+		order, err = domain.NewOrder(holds, in.UserID, in.IdempotencyKey, s.now())
 		if err != nil {
 			return err
 		}

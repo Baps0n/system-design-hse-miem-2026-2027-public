@@ -1,0 +1,189 @@
+=== pg_stat_statements · run-02 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    201.9 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    173.3 |    0.12 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2880 |    133.9 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    112.8 |    0.04 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+  1440 |    111.8 |    0.08 | 1440 |   100.0 | /* booking.sector_pricing */ SELECT p.base_price_minor, p.step_size, p.step_percent, (SELECT count(*
+
+=== Цена · статистика и общее время SQL · run-02 ===
+ calls |  total_exec_time  |   mean_exec_time    | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+-------------------+---------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+  1440 | 111.8071609999999 | 0.07764386180555556 |      0.382375 | 1440 |           24647 |                0 | /* booking.sector_pricing */                                            +
+       |                   |                     |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                   |                     |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                   |                     |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                   |                     |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+  total_ms
+-------------
+ 2077.659453
+(1 row)
+
+=== pg_stat_statements · run-03 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    199.2 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    171.7 |    0.12 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+   960 |    162.9 |    0.17 |  960 |   100.0 | /* notifier.notification_insert */ INSERT INTO notifications (id, order_id, event_id, user_id, kind,
+  2880 |    131.1 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  1440 |    109.8 |    0.08 | 1440 |   100.0 | /* booking.sector_pricing */ SELECT p.base_price_minor, p.step_size, p.step_percent, (SELECT count(*
+  2640 |    107.1 |    0.04 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+
+=== Цена · статистика и общее время SQL · run-03 ===
+ calls |  total_exec_time   |   mean_exec_time    | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+--------------------+---------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+  1440 | 109.77815999999993 | 0.07623483333333331 |      0.576417 | 1440 |           25089 |                0 | /* booking.sector_pricing */                                            +
+       |                    |                     |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                    |                     |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                    |                     |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                    |                     |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+      total_ms
+--------------------
+ 2081.1524829999994
+(1 row)
+
+=== pg_stat_statements · run-04 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    199.7 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    171.8 |    0.12 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2880 |    137.6 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    111.3 |    0.04 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+  1440 |    103.1 |    0.07 | 1440 |   100.0 | /* booking.sector_pricing */ SELECT p.base_price_minor, p.step_size, p.step_percent, (SELECT count(*
+
+=== Цена · статистика и общее время SQL · run-04 ===
+ calls | total_exec_time |   mean_exec_time    | max_exec_time | rows | shared_blks_hit | shared_blks_read |                                  query
+-------+-----------------+---------------------+---------------+------+-----------------+------------------+--------------------------------------------------------------------------
+  1440 |      103.126481 | 0.07161561180555565 |      0.370666 | 1440 |           22736 |                0 | /* booking.sector_pricing */                                            +
+       |                 |                     |               |      |                 |                  |         SELECT p.base_price_minor, p.step_size, p.step_percent,         +
+       |                 |                     |               |      |                 |                  |             (SELECT count(*) FROM holds                                 +
+       |                 |                     |               |      |                 |                  |              WHERE event_id = $1 AND sector_id = $2 AND status = $3)    +
+       |                 |                     |               |      |                 |                  |         FROM sector_pricing p WHERE p.event_id = $1 AND p.sector_id = $2
+(1 row)
+
+     total_ms
+-------------------
+ 2006.433464000001
+(1 row)
+
+=== pg_stat_statements · baseline-standard-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    202.2 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    185.5 |    0.13 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2880 |    143.3 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    122.0 |    0.05 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+  1440 |    118.5 |    0.08 | 1440 |   100.0 | /* booking.sector_pricing */ SELECT p.base_price_minor, p.step_size, p.step_percent, (SELECT count(*
+
+=== Чтение статуса и цены · baseline-standard-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_sold,1440,22.01454099999998,0.015287875694444458,3085,0
+booking.sector_pricing,1440,118.47740600000006,0.08227597638888884,24404,0
+
+=== pg_stat_statements · opt1-standard-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    206.1 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    190.6 |    0.13 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  1440 |    145.5 |    0.10 | 1440 |   100.0 | /* booking.seat_pricing */ SELECT coalesce(h.status, $4), coalesce(p.base_price_minor, $5), coalesce
+  2880 |    138.4 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    121.1 |    0.05 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+
+=== Чтение статуса и цены · opt1-standard-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_pricing,1440,145.4635669999998,0.10101636597222215,28833,0
+
+=== pg_stat_statements · opt2-standard-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    215.5 |    0.08 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    188.1 |    0.13 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  1440 |    153.4 |    0.11 | 1440 |   100.0 | /* booking.seat_pricing */ SELECT coalesce(h.status, $4), coalesce(p.base_price_minor, $5), coalesce
+  2880 |    135.4 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    117.8 |    0.04 | 2640 |   100.0 | /* catalog.projection_upsert */ INSERT INTO catalog_seat_state (event_id, seat_id, sector_id, state,
+
+=== Чтение статуса и цены · opt2-standard-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_pricing,1440,153.37120399999998,0.10650778055555557,28233,0
+
+=== pg_stat_statements · baseline-held-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    189.5 |    0.07 | 2640 |   100.0 | /* booking.sector_pricing */ SELECT p.base_price_minor, p.step_size, p.step_percent, (SELECT count(*
+  2640 |    185.8 |    0.07 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    180.1 |    0.13 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2880 |    143.4 |    0.05 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+  2640 |    140.2 |    0.05 | 2640 |   100.0 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN
+
+=== Чтение статуса и цены · baseline-held-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_sold,2640,41.044855000000105,0.015547293560606083,9120,0
+booking.sector_pricing,2640,189.51405399999996,0.07178562651515152,29436,0
+
+=== pg_stat_statements · opt1-held-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    233.7 |    0.09 | 2640 |   100.0 | /* booking.seat_pricing */ SELECT coalesce(h.status, $4), coalesce(p.base_price_minor, $5), coalesce
+  2640 |    179.6 |    0.07 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    148.1 |    0.10 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2640 |    133.3 |    0.05 | 2640 |   100.0 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN
+  2880 |    122.8 |    0.04 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+
+=== Чтение статуса и цены · opt1-held-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_pricing,2640,233.72658499999994,0.08853279734848477,38996,0
+
+=== pg_stat_statements · opt2-held-1 ===
+ calls | total_ms | mean_ms | rows | hit_pct |                                                query
+-------+----------+---------+------+---------+------------------------------------------------------------------------------------------------------
+  2640 |    182.9 |    0.07 | 2640 |   100.0 | /* catalog.bump_sector_version */ INSERT INTO catalog_sector_version (event_id, sector_id, version,
+  1440 |    171.0 |    0.12 | 1440 |   100.0 | /* booking.insert_hold */ INSERT INTO holds (id, event_id, seat_id, user_id, status, expires_at, cre
+  2640 |    170.3 |    0.06 | 2640 |   100.0 | /* booking.seat_pricing */ SELECT coalesce(h.status, $4), coalesce(p.base_price_minor, $5), coalesce
+  2640 |    133.9 |    0.05 | 2640 |   100.0 | /* catalog.get_seat */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JOIN
+  2880 |    120.6 |    0.04 | 2880 |   100.0 | /* booking.get_order */ SELECT o.id, o.event_id, o.user_id, o.status, o.amount::text, o.idempotency_
+
+=== Чтение статуса и цены · opt2-held-1 ===
+query,calls,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read
+booking.seat_pricing,2640,170.2891509999998,0.0645034662878787,27756,0
+
+=== Распределение цен · run-02 ===
+              sector_id               | holds | sold | max_observed_step | max_price
+--------------------------------------+-------+------+-------------------+-----------
+ 30000000-0000-4000-8000-0000000003e9 |   720 |  600 |                11 |    342068
+ 30000000-0000-4000-8000-0000000003ea |   240 |  200 |                 3 |    231525
+ 30000000-0000-4000-8000-0000000003eb |   240 |  200 |                 3 |    231525
+ 30000000-0000-4000-8000-0000000003ec |   240 |  200 |                 3 |    231525
+(4 rows)
+
+              sector_id               | price_step | price_minor | count
+--------------------------------------+------------+-------------+-------
+ 30000000-0000-4000-8000-0000000003e9 |          0 |      200000 |    63
+ 30000000-0000-4000-8000-0000000003e9 |          1 |      210000 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          2 |      220500 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          3 |      231525 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          4 |      243101 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          5 |      255256 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          6 |      268019 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          7 |      281420 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          8 |      295491 |    60
+ 30000000-0000-4000-8000-0000000003e9 |          9 |      310266 |    60
+ 30000000-0000-4000-8000-0000000003e9 |         10 |      325779 |    60
+ 30000000-0000-4000-8000-0000000003e9 |         11 |      342068 |    57
+ 30000000-0000-4000-8000-0000000003ea |          0 |      200000 |    60
+ 30000000-0000-4000-8000-0000000003ea |          1 |      210000 |    60
+ 30000000-0000-4000-8000-0000000003ea |          2 |      220500 |    60
+ 30000000-0000-4000-8000-0000000003ea |          3 |      231525 |    60
+ 30000000-0000-4000-8000-0000000003eb |          0 |      200000 |    60
+ 30000000-0000-4000-8000-0000000003eb |          1 |      210000 |    60
+ 30000000-0000-4000-8000-0000000003eb |          2 |      220500 |    60
+ 30000000-0000-4000-8000-0000000003eb |          3 |      231525 |    60
+ 30000000-0000-4000-8000-0000000003ec |          0 |      200000 |    60
+ 30000000-0000-4000-8000-0000000003ec |          1 |      210000 |    60
+ 30000000-0000-4000-8000-0000000003ec |          2 |      220500 |    60
+ 30000000-0000-4000-8000-0000000003ec |          3 |      231525 |    60
+(24 rows)

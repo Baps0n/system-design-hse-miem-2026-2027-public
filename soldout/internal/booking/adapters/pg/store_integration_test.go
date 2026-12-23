@@ -3,6 +3,7 @@ package pg_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync"
 	"testing"
@@ -21,14 +22,13 @@ import (
 	queueapi "github.com/nikolaysavelev/soldout/internal/queue/api"
 )
 
-// Интеграционный тест: два (и более) конкурентных hold на одно место → ровно один успех (I1).
-// Требует Docker; пропускается с -short.
-func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
+func testPool(t *testing.T) *db.Pool {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("интеграционный тест: нужен Docker (пропуск с -short)")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-	defer cancel()
+	t.Cleanup(cancel)
 
 	pgc, err := tcpostgres.Run(ctx, "postgres:17-alpine",
 		tcpostgres.WithDatabase("soldout"), tcpostgres.WithUsername("soldout"), tcpostgres.WithPassword("soldout"),
@@ -55,10 +55,18 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 		t.Fatalf("seed: %v", err)
 	}
 
+	return pool
+}
+
+// Интеграционный тест: два (и более) конкурентных hold на одно место → ровно один успех (I1).
+// Требует Docker; пропускается с -short.
+func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
+	pool := testPool(t)
+	ctx := t.Context()
 	eventID := uuid.MustParse("10000000-0000-4000-8000-000000000001")
 	venueID := uuid.MustParse("20000000-0000-4000-8000-000000000001")
 	svc := app.New(bookingpg.New(pool), fakeCatalog{eventID: eventID, venueID: venueID}, fakeQueue{}, fakePayment{}, fakeTickets{},
-		app.Options{HoldTTL: time.Minute, TicketPriceMinor: 100}, slog.Default())
+		app.Options{HoldTTL: time.Minute}, slog.Default())
 
 	const workers = 20
 	var wg sync.WaitGroup
@@ -125,7 +133,7 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 		t.Fatalf("hold после освобождения: %v", err)
 	}
 	order, created, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: []uuid.UUID{h.ID}, UserID: user, IdempotencyKey: "k-1"})
-	if err != nil || !created || order.Status != api.OrderPending || order.AmountMinor != 100 {
+	if err != nil || !created || order.Status != api.OrderPending || order.AmountMinor != 200000 {
 		t.Fatalf("create order: %+v created=%v err=%v", order, created, err)
 	}
 	if again, created2, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: []uuid.UUID{h.ID}, UserID: user, IdempotencyKey: "k-1"}); err != nil || created2 || again.ID != order.ID {
@@ -167,7 +175,8 @@ func (f fakeCatalog) GetEvent(_ context.Context, id uuid.UUID) (catalogapi.Event
 	return catalogapi.Event{ID: id, VenueID: f.venueID, SalesState: catalogapi.SalesOpen}, nil
 }
 func (f fakeCatalog) GetSeat(_ context.Context, seatID int64) (catalogapi.Seat, error) {
-	return catalogapi.Seat{ID: seatID, VenueID: f.venueID}, nil
+	sector := uuid.MustParse(fmt.Sprintf("30000000-0000-4000-8000-%012x", 1000*int(f.eventID[15])+int((seatID-1)%3000)/1000+1))
+	return catalogapi.Seat{ID: seatID, VenueID: f.venueID, SectorID: sector}, nil
 }
 func (f fakeCatalog) SeatMap(context.Context, uuid.UUID) (catalogapi.SeatMap, error) {
 	return catalogapi.SeatMap{}, nil

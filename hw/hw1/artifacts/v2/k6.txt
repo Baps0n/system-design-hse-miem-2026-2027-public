@@ -1,0 +1,318 @@
+Сценарий | HTTP | 5xx | пропуски | платные заказы | новые продажи | ошибки проверок
+run-02 | 5520 | 0 | 0 | 960 | 1200 | 0
+run-03 | 5520 | 0 | 0 | 960 | 1200 | 0
+run-04 | 5520 | 0 | 0 | 960 | 1200 | 0
+baseline-standard-1 | 5520 | 0 | 0 | 960 | 1200 | 0
+opt1-standard-1 | 5520 | 0 | 0 | 960 | 1200 | 0
+opt2-standard-1 | 5520 | 0 | 0 | 960 | 1200 | 0
+baseline-held-1 | 6720 | 0 | 0 | 960 | 1200 | 0
+opt1-held-1 | 6720 | 0 | 0 | 960 | 1200 | 0
+opt2-held-1 | 6720 | 0 | 0 | 960 | 1200 | 0
+
+=== k6 · run-02 ===
+docker compose -p hw1measurerun-02 -f /tmp/hw1measurerun-02.json --profile load run --rm --no-deps -T -e SEATS_PER_EVENT=4000 \
+		-e V2_RATE=20 -e V2_SECONDS=60 -e V2_HOT=50 \
+		k6 run --quiet --summary-export=/results/run-02-summary.json /scripts/v2.js
+
+
+  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    hold_conflicts
+    ✓ 'count==0' count=0
+
+    http_5xx
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_duration{name:hold}
+    ✓ 'p(99)<=500' p(99)=8.19ms
+
+    http_req_duration{name:order}
+    ✓ 'p(99)<=500' p(99)=7.18ms
+
+    http_req_duration{name:pay}
+    ✓ 'p(99)<=800' p(99)=316.83ms
+
+    http_req_duration{name:queue_join}
+    ✓ 'p(99)<=100' p(99)=4.23ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(99)<=500' p(99)=2.64ms
+
+    order_amount_mismatch
+    ✓ 'count==0' count=0
+
+    paid_orders
+    ✓ 'count==960' count=960
+
+    payment_amount_mismatch
+    ✓ 'count==0' count=0
+
+    price_mismatch
+    ✓ 'count==0' count=0
+
+    sold_seats
+    ✓ 'count==1200' count=1200
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 11040   183.637286/s
+    checks_succeeded...: 100.00% 11040 out of 11040
+    checks_failed......: 0.00%   0 out of 11040
+
+    ✓ join 200
+    ✓ выдан допуск
+    ✓ hold 201
+    ✓ hold с допустимой ценой
+    ✓ order 201
+    ✓ сумма заказа равна сумме hold
+    ✓ pay 200
+    ✓ заказ оплачен по исходной цене
+    ✓ tickets 200
+    ✓ получены билеты на все места заказа
+
+    CUSTOM
+    hold_conflicts.................: 0      0/s
+    hold_hot.......................: avg=2.7ms    p(50)=2.41ms   p(95)=4.6ms    p(99)=7.59ms   max=23.71ms
+    hold_other.....................: avg=2.81ms   p(50)=2.43ms   p(95)=5ms      p(99)=8.29ms   max=24.81ms
+    http_5xx.......................: 0.00%  0 out of 5520
+    order_amount_mismatch..........: 0      0/s
+    paid_orders....................: 960    15.96846/s
+    payment_amount_mismatch........: 0      0/s
+    price_mismatch.................: 0      0/s
+    sold_seats.....................: 1200   19.960575/s
+
+    HTTP
+    http_req_duration..............: avg=54.79ms  p(50)=2.02ms   p(95)=305.74ms p(99)=308.84ms max=342.32ms
+      { expected_response:true }...: avg=54.79ms  p(50)=2.02ms   p(95)=305.74ms p(99)=308.84ms max=342.32ms
+      { name:hold }................: avg=2.76ms   p(50)=2.42ms   p(95)=4.79ms   p(99)=8.19ms   max=24.81ms
+      { name:order }...............: avg=2.19ms   p(50)=1.89ms   p(95)=3.64ms   p(99)=7.18ms   max=30.59ms
+      { name:pay }.................: avg=305.58ms p(50)=305.07ms p(95)=309.3ms  p(99)=316.83ms max=342.32ms
+      { name:queue_join }..........: avg=1.86ms   p(50)=1.66ms   p(95)=3.3ms    p(99)=4.23ms   max=23.75ms
+      { name:tickets }.............: avg=839.68µs p(50)=712.85µs p(95)=1.5ms    p(99)=2.64ms   max=25.13ms
+    http_req_failed................: 0.00%  0 out of 5520
+    http_reqs......................: 5520   91.818643/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=252.79ms p(50)=312.37ms p(95)=322.65ms p(99)=335.98ms max=363.36ms
+    iterations.....................: 1201   19.977208/s
+    vus............................: 2      min=2         max=6
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 2.4 MB 40 kB/s
+    data_sent......................: 1.3 MB 22 kB/s
+
+=== k6 · opt2-standard-1 ===
+docker compose -p hw1measurement-2lvaxkax -f /tmp/soldout-v2-VTsOza7w --profile load run --rm --no-deps -T -e SEATS_PER_EVENT=4000 \
+		-e V2_RATE=20 -e V2_SECONDS=60 -e V2_HOT=50 \
+		k6 run --quiet --summary-export=/results/measurement-2lvaxkax-summary.json /scripts/v2.js
+
+
+  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    hold_conflicts
+    ✓ 'count==0' count=0
+
+    http_5xx
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_duration{name:hold}
+    ✓ 'p(99)<=500' p(99)=5.73ms
+
+    http_req_duration{name:order}
+    ✓ 'p(99)<=500' p(99)=4.74ms
+
+    http_req_duration{name:pay}
+    ✓ 'p(99)<=800' p(99)=311.88ms
+
+    http_req_duration{name:queue_join}
+    ✓ 'p(99)<=100' p(99)=4.54ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(99)<=500' p(99)=1.99ms
+
+    order_amount_mismatch
+    ✓ 'count==0' count=0
+
+    paid_orders
+    ✓ 'count==960' count=960
+
+    payment_amount_mismatch
+    ✓ 'count==0' count=0
+
+    price_mismatch
+    ✓ 'count==0' count=0
+
+    sold_seats
+    ✓ 'count==1200' count=1200
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 11040   183.633042/s
+    checks_succeeded...: 100.00% 11040 out of 11040
+    checks_failed......: 0.00%   0 out of 11040
+
+    ✓ join 200
+    ✓ выдан допуск
+    ✓ hold 201
+    ✓ hold с допустимой ценой
+    ✓ order 201
+    ✓ сумма заказа равна сумме hold
+    ✓ pay 200
+    ✓ заказ оплачен по исходной цене
+    ✓ tickets 200
+    ✓ получены билеты на все места заказа
+
+    CUSTOM
+    hold_conflicts.................: 0      0/s
+    hold_hot.......................: avg=2.85ms   p(50)=2.6ms    p(95)=4.69ms   p(99)=6.12ms   max=33.21ms
+    hold_other.....................: avg=2.72ms   p(50)=2.39ms   p(95)=4.4ms    p(99)=5.37ms   max=7.34ms
+    http_5xx.......................: 0.00%  0 out of 5520
+    order_amount_mismatch..........: 0      0/s
+    paid_orders....................: 960    15.968091/s
+    payment_amount_mismatch........: 0      0/s
+    price_mismatch.................: 0      0/s
+    sold_seats.....................: 1200   19.960113/s
+
+    HTTP
+    http_req_duration..............: avg=54.91ms  p(50)=2.18ms   p(95)=306.18ms p(99)=307.88ms max=361.19ms
+      { expected_response:true }...: avg=54.91ms  p(50)=2.18ms   p(95)=306.18ms p(99)=307.88ms max=361.19ms
+      { name:hold }................: avg=2.78ms   p(50)=2.51ms   p(95)=4.49ms   p(99)=5.73ms   max=33.21ms
+      { name:order }...............: avg=2.37ms   p(50)=2.13ms   p(95)=3.61ms   p(99)=4.74ms   max=69.73ms
+      { name:pay }.................: avg=305.75ms p(50)=305.45ms p(95)=308.08ms p(99)=311.88ms max=361.19ms
+      { name:queue_join }..........: avg=2.09ms   p(50)=1.78ms   p(95)=3.59ms   p(99)=4.54ms   max=42.42ms
+      { name:tickets }.............: avg=837.99µs p(50)=739.31µs p(95)=1.39ms   p(99)=1.99ms   max=17.97ms
+    http_req_failed................: 0.00%  0 out of 5520
+    http_reqs......................: 5520   91.816521/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=253.35ms p(50)=313.48ms p(95)=321.95ms p(99)=329.41ms max=398.93ms
+    iterations.....................: 1201   19.976747/s
+    vus............................: 2      min=2         max=5
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 2.4 MB 40 kB/s
+    data_sent......................: 1.3 MB 22 kB/s
+
+=== k6 · opt2-held-1 ===
+  █ THRESHOLDS
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    expected_conflicts
+    ✓ 'count==1200' count=1200
+
+    hold_conflicts
+    ✓ 'count==0' count=0
+
+    http_5xx
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_duration{name:conflict}
+    ✓ 'p(99)<=500' p(99)=4.3ms
+
+    http_req_duration{name:hold}
+    ✓ 'p(99)<=500' p(99)=4.81ms
+
+    http_req_duration{name:order}
+    ✓ 'p(99)<=500' p(99)=4.31ms
+
+    http_req_duration{name:pay}
+    ✓ 'p(99)<=800' p(99)=310.7ms
+
+    http_req_duration{name:queue_join}
+    ✓ 'p(99)<=100' p(99)=4.79ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(99)<=500' p(99)=2.05ms
+
+    order_amount_mismatch
+    ✓ 'count==0' count=0
+
+    paid_orders
+    ✓ 'count==960' count=960
+
+    payment_amount_mismatch
+    ✓ 'count==0' count=0
+
+    price_mismatch
+    ✓ 'count==0' count=0
+
+    sold_seats
+    ✓ 'count==1200' count=1200
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 13440   223.171082/s
+    checks_succeeded...: 100.00% 13440 out of 13440
+    checks_failed......: 0.00%   0 out of 13440
+
+    ✓ join 200
+    ✓ выдан допуск
+    ✓ конфликт 409
+    ✓ причина конфликта
+    ✓ hold 201
+    ✓ hold с допустимой ценой
+    ✓ order 201
+    ✓ сумма заказа равна сумме hold
+    ✓ pay 200
+    ✓ заказ оплачен по исходной цене
+    ✓ tickets 200
+    ✓ получены билеты на все места заказа
+
+    CUSTOM
+    expected_conflicts.............: 1200   19.925989/s
+    hold_conflicts.................: 0      0/s
+    hold_hot.......................: avg=2.51ms   p(50)=2.17ms   p(95)=3.62ms   p(99)=6.38ms   max=7.78ms
+    hold_other.....................: avg=2.15ms   p(50)=1.97ms   p(95)=3.49ms   p(99)=4.74ms   max=9.85ms
+    http_5xx.......................: 0.00%  0 out of 6720
+    order_amount_mismatch..........: 0      0/s
+    paid_orders....................: 960    15.940792/s
+    payment_amount_mismatch........: 0      0/s
+    price_mismatch.................: 0      0/s
+    sold_seats.....................: 1200   19.925989/s
+
+    HTTP
+    http_req_duration..............: avg=45.06ms  p(50)=1.74ms   p(95)=305.27ms p(99)=306.94ms max=336.83ms
+      { expected_response:true }...: avg=45.06ms  p(50)=1.74ms   p(95)=305.27ms p(99)=306.94ms max=336.83ms
+      { name:conflict }............: avg=1.84ms   p(50)=1.64ms   p(95)=3.06ms   p(99)=4.3ms    max=10.26ms
+      { name:hold }................: avg=2.16ms   p(50)=1.98ms   p(95)=3.5ms    p(99)=4.81ms   max=9.85ms
+      { name:order }...............: avg=1.86ms   p(50)=1.71ms   p(95)=2.93ms   p(99)=4.31ms   max=9.86ms
+      { name:pay }.................: avg=305.12ms p(50)=304.82ms p(95)=307.31ms p(99)=310.7ms  max=336.83ms
+      { name:queue_join }..........: avg=1.75ms   p(50)=1.55ms   p(95)=3.05ms   p(99)=4.79ms   max=19.37ms
+      { name:tickets }.............: avg=735.94µs p(50)=652.93µs p(95)=1.27ms   p(99)=2.05ms   max=4.94ms
+    http_req_failed................: 0.00%  0 out of 6720
+    http_reqs......................: 6720   111.585541/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=253.17ms p(50)=313.27ms p(95)=321.59ms p(99)=328.65ms max=350.67ms
+    iterations.....................: 1201   19.942594/s
+    vus............................: 4      min=4         max=6
+    vus_max........................: 120    min=120       max=120
+
+    NETWORK
+    data_received..................: 2.7 MB 45 kB/s
+    data_sent......................: 1.7 MB 28 kB/s

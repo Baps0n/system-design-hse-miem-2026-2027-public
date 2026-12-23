@@ -1,0 +1,264 @@
+=== Этап 3 · продаж в секторе 0 · 500 повторений и контрольный EXPLAIN ANALYZE ===
+ p50_us | p95_us
+--------+--------
+     16 |     21
+(1 row)
+
+                                                                       QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using sector_pricing_pkey on sector_pricing p  (cost=68.28..76.30 rows=1 width=24) (actual time=0.007..0.007 rows=1 loops=1)
+   Index Cond: ((event_id = $1) AND (sector_id = $2))
+   Buffers: shared hit=4
+   InitPlan 1
+     ->  Aggregate  (cost=68.12..68.13 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=1)
+           Buffers: shared hit=2
+           ->  Bitmap Heap Scan on holds  (cost=6.26..67.64 rows=193 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                 Recheck Cond: ((event_id = $1) AND (sector_id = $2) AND (status = 'confirmed'::text))
+                 Buffers: shared hit=2
+                 ->  Bitmap Index Scan on holds_confirmed_event_sector_idx  (cost=0.00..6.21 rows=193 width=0) (actual time=0.001..0.001 rows=0 loops=1)
+                       Index Cond: ((event_id = $1) AND (sector_id = $2))
+                       Buffers: shared hit=2
+ Planning Time: 0.005 ms
+ Execution Time: 0.020 ms
+(14 rows)
+
+DEALLOCATE
+DROP TABLE
+
+=== Этап 3 · продаж в секторе 100 · 500 повторений и контрольный EXPLAIN ANALYZE ===
+ p50_us | p95_us
+--------+--------
+     23 |     31
+(1 row)
+
+                                                                        QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using sector_pricing_pkey on sector_pricing p  (cost=68.28..76.30 rows=1 width=24) (actual time=0.024..0.024 rows=1 loops=1)
+   Index Cond: ((event_id = $1) AND (sector_id = $2))
+   Buffers: shared hit=11
+   InitPlan 1
+     ->  Aggregate  (cost=68.12..68.13 rows=1 width=8) (actual time=0.018..0.018 rows=1 loops=1)
+           Buffers: shared hit=9
+           ->  Bitmap Heap Scan on holds  (cost=6.26..67.64 rows=193 width=0) (actual time=0.007..0.014 rows=100 loops=1)
+                 Recheck Cond: ((event_id = $1) AND (sector_id = $2) AND (status = 'confirmed'::text))
+                 Heap Blocks: exact=7
+                 Buffers: shared hit=9
+                 ->  Bitmap Index Scan on holds_confirmed_event_sector_idx  (cost=0.00..6.21 rows=193 width=0) (actual time=0.004..0.004 rows=100 loops=1)
+                       Index Cond: ((event_id = $1) AND (sector_id = $2))
+                       Buffers: shared hit=2
+ Planning Time: 0.005 ms
+ Execution Time: 0.047 ms
+(15 rows)
+
+DEALLOCATE
+DROP TABLE
+
+=== Этап 3 · продаж в секторе 500 · 500 повторений и контрольный EXPLAIN ANALYZE ===
+ p50_us | p95_us
+--------+--------
+     39 |     48
+(1 row)
+
+                                                                        QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using sector_pricing_pkey on sector_pricing p  (cost=68.28..76.30 rows=1 width=24) (actual time=0.060..0.061 rows=1 loops=1)
+   Index Cond: ((event_id = $1) AND (sector_id = $2))
+   Buffers: shared hit=14
+   InitPlan 1
+     ->  Aggregate  (cost=68.12..68.13 rows=1 width=8) (actual time=0.055..0.055 rows=1 loops=1)
+           Buffers: shared hit=12
+           ->  Bitmap Heap Scan on holds  (cost=6.26..67.64 rows=193 width=0) (actual time=0.008..0.035 rows=500 loops=1)
+                 Recheck Cond: ((event_id = $1) AND (sector_id = $2) AND (status = 'confirmed'::text))
+                 Heap Blocks: exact=10
+                 Buffers: shared hit=12
+                 ->  Bitmap Index Scan on holds_confirmed_event_sector_idx  (cost=0.00..6.21 rows=193 width=0) (actual time=0.006..0.006 rows=500 loops=1)
+                       Index Cond: ((event_id = $1) AND (sector_id = $2))
+                       Buffers: shared hit=2
+ Planning Time: 0.003 ms
+ Execution Time: 0.077 ms
+(15 rows)
+
+DEALLOCATE
+DROP TABLE
+
+=== Этап 3 · продаж в секторе 900 · 500 повторений и контрольный EXPLAIN ANALYZE ===
+ p50_us |      p95_us
+--------+-------------------
+     56 | 67.04999999999998
+(1 row)
+
+                                                                        QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using sector_pricing_pkey on sector_pricing p  (cost=68.28..76.30 rows=1 width=24) (actual time=0.102..0.102 rows=1 loops=1)
+   Index Cond: ((event_id = $1) AND (sector_id = $2))
+   Buffers: shared hit=23
+   InitPlan 1
+     ->  Aggregate  (cost=68.12..68.13 rows=1 width=8) (actual time=0.097..0.097 rows=1 loops=1)
+           Buffers: shared hit=21
+           ->  Bitmap Heap Scan on holds  (cost=6.26..67.64 rows=193 width=0) (actual time=0.013..0.062 rows=900 loops=1)
+                 Recheck Cond: ((event_id = $1) AND (sector_id = $2) AND (status = 'confirmed'::text))
+                 Heap Blocks: exact=19
+                 Buffers: shared hit=21
+                 ->  Bitmap Index Scan on holds_confirmed_event_sector_idx  (cost=0.00..6.21 rows=193 width=0) (actual time=0.011..0.011 rows=900 loops=1)
+                       Index Cond: ((event_id = $1) AND (sector_id = $2))
+                       Buffers: shared hit=2
+ Planning Time: 0.002 ms
+ Execution Time: 0.118 ms
+(15 rows)
+
+DEALLOCATE
+DROP TABLE
+
+=== Этап 4 · opt1 · held · места 999 (свободно), 1000 (удержано), 900 (продано) ===
+SET
+PREPARE
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=77.68..89.54 rows=1 width=56) (actual time=0.223..0.244 rows=1 loops=1)
+   Buffers: shared hit=23
+   InitPlan 1
+     ->  Aggregate  (cost=77.26..77.27 rows=1 width=8) (actual time=0.169..0.170 rows=1 loops=1)
+           Buffers: shared hit=18
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..74.90 rows=943 width=0) (actual time=0.047..0.142 rows=930 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 30
+                 Buffers: shared hit=18
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.036..0.036 rows=1 loops=1)
+         Buffers: shared hit=3
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.001 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.034..0.034 rows=0 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=3
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.015..0.034 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=275
+ Planning Time: 1.013 ms
+ Execution Time: 0.335 ms
+(23 rows)
+
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=77.68..89.54 rows=1 width=56) (actual time=0.150..0.154 rows=1 loops=1)
+   Buffers: shared hit=24
+   InitPlan 1
+     ->  Aggregate  (cost=77.26..77.27 rows=1 width=8) (actual time=0.113..0.114 rows=1 loops=1)
+           Buffers: shared hit=18
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..74.90 rows=943 width=0) (actual time=0.018..0.073 rows=930 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 30
+                 Buffers: shared hit=18
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.024..0.024 rows=1 loops=1)
+         Buffers: shared hit=4
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.001 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.022..0.022 rows=1 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=4
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.008..0.011 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning Time: 0.017 ms
+ Execution Time: 0.197 ms
+(21 rows)
+
+                                                              QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=77.68..89.54 rows=1 width=56) (actual time=0.028..0.033 rows=1 loops=1)
+   Buffers: shared hit=6
+   InitPlan 1
+     ->  Aggregate  (cost=77.26..77.27 rows=1 width=8) (never executed)
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..74.90 rows=943 width=0) (never executed)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 0
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.023..0.023 rows=1 loops=1)
+         Buffers: shared hit=4
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.022..0.022 rows=1 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=4
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.004..0.007 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning Time: 0.009 ms
+ Execution Time: 0.061 ms
+(19 rows)
+
+=== Этап 4 · opt2 · held · места 999 (свободно), 1000 (удержано), 900 (продано) ===
+SET
+PREPARE
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=74.12..85.97 rows=1 width=56) (actual time=0.317..0.328 rows=1 loops=1)
+   Buffers: shared hit=22
+   InitPlan 1
+     ->  Aggregate  (cost=73.69..73.70 rows=1 width=8) (actual time=0.233..0.233 rows=1 loops=1)
+           Buffers: shared hit=17
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..71.34 rows=940 width=0) (actual time=0.076..0.190 rows=930 loops=1)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 30
+                 Buffers: shared hit=17
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.071..0.072 rows=1 loops=1)
+         Buffers: shared hit=3
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.001 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.069..0.069 rows=0 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=3
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.009..0.018 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=275
+ Planning Time: 1.289 ms
+ Execution Time: 0.418 ms
+(23 rows)
+
+                                                              QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=74.12..85.97 rows=1 width=56) (actual time=0.038..0.044 rows=1 loops=1)
+   Buffers: shared hit=6
+   InitPlan 1
+     ->  Aggregate  (cost=73.69..73.70 rows=1 width=8) (never executed)
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..71.34 rows=940 width=0) (never executed)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 0
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.030..0.031 rows=1 loops=1)
+         Buffers: shared hit=4
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.029..0.029 rows=1 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=4
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.006..0.011 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning Time: 0.048 ms
+ Execution Time: 0.089 ms
+(19 rows)
+
+                                                              QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=74.12..85.97 rows=1 width=56) (actual time=0.028..0.034 rows=1 loops=1)
+   Buffers: shared hit=6
+   InitPlan 1
+     ->  Aggregate  (cost=73.69..73.70 rows=1 width=8) (never executed)
+           ->  Index Only Scan using holds_confirmed_event_sector_idx on holds  (cost=0.29..71.34 rows=940 width=0) (never executed)
+                 Index Cond: ((event_id = $1) AND (sector_id = $2))
+                 Heap Fetches: 0
+   ->  Nested Loop Left Join  (cost=0.41..8.45 rows=1 width=10) (actual time=0.023..0.024 rows=1 loops=1)
+         Buffers: shared hit=4
+         ->  Result  (cost=0.00..0.01 rows=1 width=0) (actual time=0.000..0.000 rows=1 loops=1)
+         ->  Index Scan using holds_taken_uidx on holds h  (cost=0.41..8.43 rows=1 width=10) (actual time=0.022..0.023 rows=1 loops=1)
+               Index Cond: ((event_id = $1) AND (seat_id = $3))
+               Buffers: shared hit=4
+   ->  Seq Scan on sector_pricing p  (cost=0.00..3.80 rows=1 width=32) (actual time=0.004..0.009 rows=1 loops=1)
+         Filter: ((event_id = $1) AND (sector_id = $2))
+         Rows Removed by Filter: 119
+         Buffers: shared hit=2
+ Planning Time: 0.005 ms
+ Execution Time: 0.057 ms
+(19 rows)

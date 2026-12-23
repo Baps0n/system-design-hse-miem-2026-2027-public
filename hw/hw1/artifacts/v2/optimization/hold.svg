@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="767" viewBox="0 0 870 767" role="img">
+<title>Время ответа при успешном бронировании</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#192d3e">
+<text x="26" y="35" font-size="23" font-weight="700">Время ответа при успешном бронировании</text>
+<text x="26" y="63" font-size="15" font-weight="400">Один полный прогон каждой версии, мс. Чем короче полоса, тем быстрее ответ.</text>
+<text x="26" y="105" font-size="17" font-weight="700">Обычный сценарий, p50</text>
+<text x="30" y="140" font-size="15" font-weight="400">Исходная</text>
+<rect x="138" y="126" width="550.0" height="18" rx="3" fill="#63768a" opacity=".85"/>
+<circle cx="688.0" cy="135" r="6" fill="#63768a"/>
+<text x="727" y="140" font-size="15" font-weight="700">2,612</text>
+<text x="30" y="175" font-size="15" font-weight="400">OPT-1</text>
+<rect x="138" y="161" width="523.3973880382721" height="18" rx="3" fill="#275eac" opacity=".85"/>
+<circle cx="661.3973880382721" cy="170" r="6" fill="#275eac"/>
+<text x="727" y="175" font-size="15" font-weight="700">2,486</text>
+<text x="30" y="210" font-size="15" font-weight="400">OPT-2</text>
+<rect x="138" y="196" width="528.6050393785201" height="18" rx="3" fill="#057d65" opacity=".85"/>
+<circle cx="666.6050393785201" cy="205" r="6" fill="#057d65"/>
+<text x="727" y="210" font-size="15" font-weight="700">2,510</text>
+<text x="26" y="271" font-size="17" font-weight="700">Обычный сценарий, p95</text>
+<text x="30" y="306" font-size="15" font-weight="400">Исходная</text>
+<rect x="138" y="292" width="530.038970771921" height="18" rx="3" fill="#63768a" opacity=".85"/>
+<circle cx="668.038970771921" cy="301" r="6" fill="#63768a"/>
+<text x="727" y="306" font-size="15" font-weight="700">4,822</text>
+<text x="30" y="341" font-size="15" font-weight="400">OPT-1</text>
+<rect x="138" y="327" width="550.0" height="18" rx="3" fill="#275eac" opacity=".85"/>
+<circle cx="688.0" cy="336" r="6" fill="#275eac"/>
+<text x="727" y="341" font-size="15" font-weight="700">5,004</text>
+<text x="30" y="376" font-size="15" font-weight="400">OPT-2</text>
+<rect x="138" y="362" width="493.70352235823134" height="18" rx="3" fill="#057d65" opacity=".85"/>
+<circle cx="631.7035223582313" cy="371" r="6" fill="#057d65"/>
+<text x="727" y="376" font-size="15" font-weight="700">4,492</text>
+<text x="26" y="437" font-size="17" font-weight="700">Обычный сценарий, p99</text>
+<text x="30" y="472" font-size="15" font-weight="400">Исходная</text>
+<rect x="138" y="458" width="550.0" height="18" rx="3" fill="#63768a" opacity=".85"/>
+<circle cx="688.0" cy="467" r="6" fill="#63768a"/>
+<text x="727" y="472" font-size="15" font-weight="700">7,646</text>
+<text x="30" y="507" font-size="15" font-weight="400">OPT-1</text>
+<rect x="138" y="493" width="526.3238292535237" height="18" rx="3" fill="#275eac" opacity=".85"/>
+<circle cx="664.3238292535237" cy="502" r="6" fill="#275eac"/>
+<text x="727" y="507" font-size="15" font-weight="700">7,317</text>
+<text x="30" y="542" font-size="15" font-weight="400">OPT-2</text>
+<rect x="138" y="528" width="412.48903048446357" height="18" rx="3" fill="#057d65" opacity=".85"/>
+<circle cx="550.4890304844636" cy="537" r="6" fill="#057d65"/>
+<text x="727" y="542" font-size="15" font-weight="700">5,734</text>
+<text x="26" y="603" font-size="17" font-weight="700">Чтение статуса и цены, медиана по трассам Tempo</text>
+<text x="30" y="638" font-size="15" font-weight="400">Исходная</text>
+<rect x="138" y="624" width="550.0" height="18" rx="3" fill="#63768a" opacity=".85"/>
+<circle cx="688.0" cy="633" r="6" fill="#63768a"/>
+<text x="727" y="638" font-size="15" font-weight="700">0,386</text>
+<text x="30" y="673" font-size="15" font-weight="400">OPT-1</text>
+<rect x="138" y="659" width="396.6790035587188" height="18" rx="3" fill="#275eac" opacity=".85"/>
+<circle cx="534.6790035587188" cy="668" r="6" fill="#275eac"/>
+<text x="727" y="673" font-size="15" font-weight="700">0,279</text>
+<text x="30" y="708" font-size="15" font-weight="400">OPT-2</text>
+<rect x="138" y="694" width="432.50249110320283" height="18" rx="3" fill="#057d65" opacity=".85"/>
+<circle cx="570.5024911032028" cy="703" r="6" fill="#057d65"/>
+<text x="727" y="708" font-size="15" font-weight="700">0,304</text>
+</g></svg>

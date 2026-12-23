@@ -1,0 +1,104 @@
+docker compose -p hw1measurerun-01 -f /tmp/hw1measurerun-01.json --profile load run --rm --no-deps -T -e SEATS_PER_EVENT=4000 \
+		-e V2_RATE=20 -e V2_SECONDS=60 -e V2_HOT=50 \
+		k6 run --quiet --summary-export=/results/run-01-summary.json /scripts/v2.js
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    hold_conflicts
+    ✓ 'count==0' count=0
+
+    http_5xx
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_duration{name:hold}
+    ✓ 'p(99)<=500' p(99)=8.29ms
+
+    http_req_duration{name:order}
+    ✓ 'p(99)<=500' p(99)=7ms
+
+    http_req_duration{name:pay}
+    ✓ 'p(99)<=800' p(99)=314.81ms
+
+    http_req_duration{name:queue_join}
+    ✓ 'p(99)<=100' p(99)=5.13ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(99)<=500' p(99)=2.96ms
+
+    order_amount_mismatch
+    ✓ 'count==0' count=0
+
+    paid_orders
+    ✗ 'count==960' count=961
+
+    payment_amount_mismatch
+    ✓ 'count==0' count=0
+
+    price_mismatch
+    ✓ 'count==0' count=0
+
+    sold_seats
+    ✗ 'count==1200' count=1202
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 11052   183.223571/s
+    checks_succeeded...: 100.00% 11052 out of 11052
+    checks_failed......: 0.00%   0 out of 11052
+
+    ✓ join 200
+    ✓ выдан допуск
+    ✓ hold 201
+    ✓ hold с допустимой ценой
+    ✓ order 201
+    ✓ сумма заказа равна сумме hold
+    ✓ pay 200
+    ✓ заказ оплачен по исходной цене
+    ✓ tickets 200
+    ✓ получены билеты на все места заказа
+
+    CUSTOM
+    hold_conflicts.................: 0      0/s
+    hold_hot.......................: avg=2.78ms   p(50)=2.45ms   p(95)=4.91ms   p(99)=8.5ms    max=19.99ms 
+    hold_other.....................: avg=2.82ms   p(50)=2.48ms   p(95)=4.96ms   p(99)=7.85ms   max=57.63ms 
+    http_5xx.......................: 0.00%  0 out of 5526
+    order_amount_mismatch..........: 0      0/s
+    paid_orders....................: 961    15.931764/s
+    payment_amount_mismatch........: 0      0/s
+    price_mismatch.................: 0      0/s
+    sold_seats.....................: 1202   19.927138/s
+
+    HTTP
+    http_req_duration..............: avg=54.82ms  p(50)=2.03ms   p(95)=305.8ms  p(99)=308.72ms max=366.17ms
+      { expected_response:true }...: avg=54.82ms  p(50)=2.03ms   p(95)=305.8ms  p(99)=308.72ms max=366.17ms
+      { name:hold }................: avg=2.8ms    p(50)=2.46ms   p(95)=4.95ms   p(99)=8.29ms   max=57.63ms 
+      { name:order }...............: avg=2.17ms   p(50)=1.89ms   p(95)=3.75ms   p(99)=7ms      max=16.78ms 
+      { name:pay }.................: avg=305.62ms p(50)=305.07ms p(95)=309.06ms p(99)=314.81ms max=366.17ms
+      { name:queue_join }..........: avg=1.92ms   p(50)=1.72ms   p(95)=3.41ms   p(99)=5.13ms   max=22.69ms 
+      { name:tickets }.............: avg=838.31µs p(50)=717.33µs p(95)=1.4ms    p(99)=2.96ms   max=9.77ms  
+    http_req_failed................: 0.00%  0 out of 5526
+    http_reqs......................: 5526   91.611786/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=253.18ms p(50)=312.75ms p(95)=322.49ms p(99)=330.26ms max=402.64ms
+    iterations.....................: 1201   19.91056/s
+    vus............................: 2      min=2         max=5 
+    vus_max........................: 40     min=40        max=40
+
+    NETWORK
+    data_received..................: 2.4 MB 40 kB/s
+    data_sent......................: 1.3 MB 22 kB/s
+
+
+
+time="2026-12-20T15:42:22Z" level=error msg="thresholds on metrics 'paid_orders, sold_seats' have been crossed"
+make: *** [v2] Error 99

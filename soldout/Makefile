@@ -113,6 +113,18 @@ seed:
 		-c "SET soldout.seats_per_event = '$${SEED_SEATS_PER_EVENT:-40000}'" -f - < seed/seed.sql
 
 # ---------- нагрузка ----------
+# V2: на Lite Prometheus выключен. Для каждого замера нужен чистый seed.
+.PHONY: v2
+V2_RATE ?= 20
+V2_SECONDS ?= 60
+V2_HOT ?= 50
+V2_RESULT ?= v2-summary.json
+v2:
+	@mkdir -p $(RESULTS)
+	$(COMPOSE) --profile load run --rm --no-deps -T -e SEATS_PER_EVENT=4000 \
+		-e V2_RATE=$(V2_RATE) -e V2_SECONDS=$(V2_SECONDS) -e V2_HOT=$(V2_HOT) \
+		k6 run --quiet --summary-export=/results/$(V2_RESULT) /scripts/v2.js
+
 smoke:
 	$(K6_RUN) --summary-export=/results/smoke-$(STEP).json /scripts/smoke.js
 

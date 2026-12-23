@@ -1,0 +1,194 @@
+=== make lint-all и make test · opt1 ===
+go vet ./...
+/Users/bapson/go/bin/go-arch-lint check --output-color=false
+module: github.com/nikolaysavelev/soldout
+linters:
+   On | Base: component imports # always on
+   On | Advanced: vendor imports # switch 'allow.depOnAnyVendor = false' (or delete) to on
+  Off | Advanced: method calls and dependency injections # switch 'allow.deepScan = true' (or delete) to on
+
+OK - No warnings found
+lint-migrations: ok
+lint-semgrep: ok (2 файлов)
+go test ./... -count=1
+ok  	github.com/nikolaysavelev/soldout/internal/booking/adapters/http	0.573s
+ok  	github.com/nikolaysavelev/soldout/internal/booking/adapters/pg	6.059s
+ok  	github.com/nikolaysavelev/soldout/internal/booking/domain	2.120s
+ok  	github.com/nikolaysavelev/soldout/internal/catalog/app	1.206s
+ok  	github.com/nikolaysavelev/soldout/internal/catalog/domain	0.774s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/http	4.643s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/kafka	3.927s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/pg	4.432s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/app	2.895s
+ok  	github.com/nikolaysavelev/soldout/internal/payment/adapters/psp	3.247s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/eventbus	1.942s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/otel	3.803s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/outbox	6.263s
+ok  	github.com/nikolaysavelev/soldout/internal/queue/domain	3.762s
+ok  	github.com/nikolaysavelev/soldout/internal/ticketing/domain	3.317s
+ok  	github.com/nikolaysavelev/soldout/tools/invariant-checker	5.186s
+
+=== make lint-all и make test · opt2 ===
+go vet ./...
+/Users/bapson/go/bin/go-arch-lint check --output-color=false
+module: github.com/nikolaysavelev/soldout
+linters:
+   On | Base: component imports # always on
+   On | Advanced: vendor imports # switch 'allow.depOnAnyVendor = false' (or delete) to on
+  Off | Advanced: method calls and dependency injections # switch 'allow.deepScan = true' (or delete) to on
+
+OK - No warnings found
+lint-migrations: ok
+lint-semgrep: ok (2 файлов)
+go test ./... -count=1
+ok  	github.com/nikolaysavelev/soldout/internal/booking/adapters/http	0.452s
+ok  	github.com/nikolaysavelev/soldout/internal/booking/adapters/pg	6.452s
+ok  	github.com/nikolaysavelev/soldout/internal/booking/domain	0.392s
+ok  	github.com/nikolaysavelev/soldout/internal/catalog/app	2.342s
+ok  	github.com/nikolaysavelev/soldout/internal/catalog/domain	2.042s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/http	2.259s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/kafka	2.745s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/adapters/pg	3.354s
+ok  	github.com/nikolaysavelev/soldout/internal/notification/app	0.950s
+ok  	github.com/nikolaysavelev/soldout/internal/payment/adapters/psp	2.528s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/eventbus	1.570s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/otel	2.889s
+ok  	github.com/nikolaysavelev/soldout/internal/platform/outbox	5.766s
+ok  	github.com/nikolaysavelev/soldout/internal/queue/domain	2.527s
+ok  	github.com/nikolaysavelev/soldout/internal/ticketing/domain	2.120s
+ok  	github.com/nikolaysavelev/soldout/tools/invariant-checker	4.331s
+
+=== make invariants · run-02 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · run-03 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · run-04 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · baseline-standard-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · opt1-standard-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · opt2-standard-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=240 confirmed holds=1200 orders=960 paid=960 tickets=1200
+
+Все инварианты соблюдены.
+
+=== make invariants · baseline-held-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=280 confirmed holds=37200 orders=36960 paid=36960 tickets=37200
+
+Все инварианты соблюдены.
+
+=== make invariants · opt1-held-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=280 confirmed holds=37200 orders=36960 paid=36960 tickets=37200
+
+Все инварианты соблюдены.
+
+=== make invariants · opt2-held-1 ===
+ID  Инвариант                                                                      Нарушений  Статус
+I1  нет двух active hold на одно (event, seat)                                     0          OK
+I2  нет двух tickets на одно (event, seat)                                         0          OK
+I3  у каждого paid заказа есть ticket на каждую позицию                            0          OK
+I4  у пользователя ≤ 4 билетов на мероприятие                                      0          OK
+I6  проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2  0          OK
+I5  каждому paid заказу — ровно одна notification (с занятия 3)                    0          OK
+I7  сумма заказа совпадает с суммой цен hold                                       0          OK
+I8  цена hold соответствует тарифу на момент бронирования                          0          OK
+
+active holds=280 confirmed holds=37200 orders=36960 paid=36960 tickets=37200
+
+Все инварианты соблюдены.
